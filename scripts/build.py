@@ -32,6 +32,9 @@ for d in days + [(datetime.date(9999, 1, 1), 0, 0, 0)]:
     run = []
 if sum(len(v) for y, v in waves.items() if y <= 2025) != 39:
     stop("KNMI counts 39 heatwaves from 1901 to 2025; the corrected series may have changed")
+old = [d for d in days if d[0] < datetime.date(1951, 9, 1)]
+if (sum(d[3] for d in old), sum(d[2] for d in old)) != (2419886, 913071):
+    stop("KNMI has changed its corrected temperatures before September 1951: check every figure in the text")
 
 years = {}
 for d in days:
