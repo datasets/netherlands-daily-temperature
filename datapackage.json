@@ -1,0 +1,719 @@
+{
+  "name": "netherlands-daily-temperature",
+  "title": "Daily Temperature and Hot Days in the Netherlands",
+  "description": "The temperature every day since 1901 at De Bilt, the main Dutch weather station, with yearly counts of hot days, frosts and heatwaves. Days of 30°C or more have doubled since 1961 to 1990.",
+  "keywords": [
+    "netherlands temperature",
+    "de bilt temperature",
+    "dutch heatwaves",
+    "tropical days netherlands",
+    "hittegolf",
+    "tropische dagen",
+    "knmi daily data",
+    "netherlands climate change",
+    "frost days"
+  ],
+  "licenses": [
+    {
+      "name": "CC0-1.0",
+      "title": "Creative Commons Zero, as KNMI's site states",
+      "path": "https://creativecommons.org/publicdomain/zero/1.0/"
+    }
+  ],
+  "sources": [
+    {
+      "title": "KNMI, daily weather data for station 260, De Bilt",
+      "path": "https://www.knmi.nl/nederland-nu/klimatologie/daggegevens"
+    }
+  ],
+  "upkeep": {
+    "mode": "living",
+    "refresh": "monthly",
+    "workflow": ".github/workflows/update.yml",
+    "maxLagDays": 60,
+    "gate": {
+      "minRows": 126,
+      "key": "year",
+      "maxKeyLoss": 0,
+      "resources": {
+        "daily": {
+          "minRows": 46006,
+          "key": "date",
+          "maxKeyLoss": 0.001,
+          "dateField": "date"
+        }
+      }
+    }
+  },
+  "status": "monitored",
+  "resources": [
+    {
+      "path": "data/yearly.csv",
+      "name": "yearly",
+      "title": "Temperature and hot days by year",
+      "format": "csv",
+      "mediatype": "text/csv",
+      "encoding": "utf-8",
+      "schema": {
+        "fields": [
+          {
+            "name": "year",
+            "type": "year",
+            "description": "Calendar year. The newest is unfinished.",
+            "constraints": {
+              "required": true
+            }
+          },
+          {
+            "name": "days_measured",
+            "type": "integer",
+            "description": "Days with a temperature.",
+            "constraints": {
+              "required": true
+            }
+          },
+          {
+            "name": "mean_temperature_c",
+            "type": "number",
+            "description": "Average of the daily mean temperatures, in °C. Blank for an unfinished year."
+          },
+          {
+            "name": "days_30c_or_more",
+            "type": "integer",
+            "description": "Days when the temperature reached 30.0°C or more. KNMI calls these tropical days.",
+            "constraints": {
+              "required": true
+            }
+          },
+          {
+            "name": "days_25c_or_more",
+            "type": "integer",
+            "description": "Days when it reached 25.0°C or more (KNMI's summer days).",
+            "constraints": {
+              "required": true
+            }
+          },
+          {
+            "name": "heatwaves",
+            "type": "integer",
+            "description": "Heatwaves that began in the year: at least five days in a row at 25°C or more, with three or more at 30°C or more.",
+            "constraints": {
+              "required": true
+            }
+          },
+          {
+            "name": "days_with_frost",
+            "type": "integer",
+            "description": "Days when the lowest temperature was below 0°C.",
+            "constraints": {
+              "required": true
+            }
+          },
+          {
+            "name": "days_below_freezing_all_day",
+            "type": "integer",
+            "description": "Days when the highest temperature was below 0°C (KNMI's ice days).",
+            "constraints": {
+              "required": true
+            }
+          },
+          {
+            "name": "highest_temperature_c",
+            "type": "number",
+            "description": "Highest temperature of the year, in °C.",
+            "constraints": {
+              "required": true
+            }
+          },
+          {
+            "name": "highest_date",
+            "type": "date",
+            "description": "Day of the highest temperature (the first, if several).",
+            "constraints": {
+              "required": true
+            }
+          },
+          {
+            "name": "lowest_temperature_c",
+            "type": "number",
+            "description": "Lowest temperature of the year, in °C.",
+            "constraints": {
+              "required": true
+            }
+          },
+          {
+            "name": "lowest_date",
+            "type": "date",
+            "description": "Day of the lowest temperature (the first, if several).",
+            "constraints": {
+              "required": true
+            }
+          },
+          {
+            "name": "complete_year",
+            "type": "string",
+            "description": "yes if every day of the year is in.",
+            "constraints": {
+              "required": true,
+              "enum": [
+                "yes",
+                "no"
+              ]
+            }
+          }
+        ],
+        "primaryKey": [
+          "year"
+        ]
+      }
+    },
+    {
+      "path": "data/daily.csv",
+      "name": "daily",
+      "title": "Temperature by day",
+      "format": "csv",
+      "mediatype": "text/csv",
+      "encoding": "utf-8",
+      "schema": {
+        "fields": [
+          {
+            "name": "date",
+            "type": "date",
+            "description": "Day.",
+            "constraints": {
+              "required": true
+            }
+          },
+          {
+            "name": "mean_temperature_c",
+            "type": "number",
+            "description": "Mean temperature of the day, in °C.",
+            "constraints": {
+              "required": true
+            }
+          },
+          {
+            "name": "lowest_temperature_c",
+            "type": "number",
+            "description": "Lowest temperature, in °C.",
+            "constraints": {
+              "required": true
+            }
+          },
+          {
+            "name": "highest_temperature_c",
+            "type": "number",
+            "description": "Highest temperature, in °C.",
+            "constraints": {
+              "required": true
+            }
+          }
+        ],
+        "primaryKey": [
+          "date"
+        ]
+      }
+    }
+  ],
+  "views": [
+    {
+      "name": "hot-days",
+      "title": "The main Dutch weather station now gets five days a year of 30°C or more, up from two in 1961 to 1990",
+      "description": "Days each year when the temperature at De Bilt reached 30°C (86°F), 1901 to 2026. Lines show the averages for 1961 to 1990 and 1997 to 2026. Every year since 1994 has had at least one. Figures before September 1951 are corrected by KNMI. 2026 is to 21 December.",
+      "resources": [
+        "yearly"
+      ],
+      "specType": "vega-lite",
+      "spec": {
+        "width": "container",
+        "height": 390,
+        "transform": [
+          {
+            "calculate": "isDate(datum.year) ? utcyear(datum.year) : toNumber(datum.year)",
+            "as": "yr"
+          },
+          {
+            "calculate": "toNumber(datum.days_30c_or_more)",
+            "as": "n"
+          }
+        ],
+        "encoding": {
+          "x": {
+            "field": "yr",
+            "type": "ordinal",
+            "title": null,
+            "axis": {
+              "values": [
+                1910,
+                1920,
+                1930,
+                1940,
+                1950,
+                1960,
+                1970,
+                1980,
+                1990,
+                2000,
+                2010,
+                2020
+              ],
+              "labelAngle": 0
+            }
+          },
+          "y": {
+            "field": "n",
+            "type": "quantitative",
+            "title": "Days of 30°C or more",
+            "scale": {
+              "domain": [
+                0,
+                16
+              ]
+            },
+            "axis": {
+              "tickCount": 8
+            }
+          }
+        },
+        "layer": [
+          {
+            "mark": {
+              "type": "bar"
+            },
+            "encoding": {
+              "color": {
+                "condition": [
+                  {
+                    "test": "datum.yr >= 1997",
+                    "value": "#f0a35e"
+                  }
+                ],
+                "value": "#c3c8d0"
+              },
+              "tooltip": [
+                {
+                  "field": "yr",
+                  "title": "Year"
+                },
+                {
+                  "field": "n",
+                  "type": "quantitative",
+                  "title": "Days of 30°C or more"
+                }
+              ]
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.yr >= 1961 && datum.yr <= 1990"
+              },
+              {
+                "joinaggregate": [
+                  {
+                    "op": "mean",
+                    "field": "n",
+                    "as": "avg"
+                  }
+                ]
+              }
+            ],
+            "mark": {
+              "type": "line",
+              "color": "#111827",
+              "strokeWidth": 2.5
+            },
+            "encoding": {
+              "y": {
+                "field": "avg",
+                "type": "quantitative"
+              }
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.yr >= 1997 && datum.yr <= 2026"
+              },
+              {
+                "joinaggregate": [
+                  {
+                    "op": "mean",
+                    "field": "n",
+                    "as": "avg"
+                  }
+                ]
+              }
+            ],
+            "mark": {
+              "type": "line",
+              "color": "#9a3412",
+              "strokeWidth": 2.5
+            },
+            "encoding": {
+              "y": {
+                "field": "avg",
+                "type": "quantitative"
+              }
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.yr === 1976"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "dy": -9,
+              "fontSize": 12.5,
+              "color": "#374151"
+            },
+            "encoding": {
+              "text": {
+                "value": "1976: 14"
+              }
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.yr === 2026"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "dy": -9,
+              "align": "right",
+              "dx": 8,
+              "fontSize": 12.5,
+              "fontWeight": "bold",
+              "color": "#9a3412"
+            },
+            "encoding": {
+              "text": {
+                "value": "2026: 13"
+              }
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.yr >= 1961 && datum.yr <= 1990"
+              },
+              {
+                "joinaggregate": [
+                  {
+                    "op": "mean",
+                    "field": "n",
+                    "as": "avg"
+                  }
+                ]
+              },
+              {
+                "filter": "datum.yr === 1966"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "text": "average 2.4",
+              "dy": -32,
+              "fontSize": 12.5,
+              "fontWeight": "bold",
+              "color": "white",
+              "stroke": "white",
+              "strokeWidth": 5
+            },
+            "encoding": {
+              "y": {
+                "field": "avg",
+                "type": "quantitative"
+              }
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.yr >= 1997 && datum.yr <= 2026"
+              },
+              {
+                "joinaggregate": [
+                  {
+                    "op": "mean",
+                    "field": "n",
+                    "as": "avg"
+                  }
+                ]
+              },
+              {
+                "filter": "datum.yr === 2001"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "text": "average 5.4",
+              "dy": -34,
+              "fontSize": 12.5,
+              "fontWeight": "bold",
+              "color": "white",
+              "stroke": "white",
+              "strokeWidth": 5
+            },
+            "encoding": {
+              "y": {
+                "field": "avg",
+                "type": "quantitative"
+              }
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.yr >= 1961 && datum.yr <= 1990"
+              },
+              {
+                "joinaggregate": [
+                  {
+                    "op": "mean",
+                    "field": "n",
+                    "as": "avg"
+                  }
+                ]
+              },
+              {
+                "filter": "datum.yr === 1966"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "text": "average 2.4",
+              "dy": -32,
+              "fontSize": 12.5,
+              "fontWeight": "bold",
+              "color": "#111827"
+            },
+            "encoding": {
+              "y": {
+                "field": "avg",
+                "type": "quantitative"
+              }
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.yr >= 1997 && datum.yr <= 2026"
+              },
+              {
+                "joinaggregate": [
+                  {
+                    "op": "mean",
+                    "field": "n",
+                    "as": "avg"
+                  }
+                ]
+              },
+              {
+                "filter": "datum.yr === 2001"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "text": "average 5.4",
+              "dy": -34,
+              "fontSize": 12.5,
+              "fontWeight": "bold",
+              "color": "#9a3412"
+            },
+            "encoding": {
+              "y": {
+                "field": "avg",
+                "type": "quantitative"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "days-below-freezing",
+      "title": "Days that stay below freezing are getting rare: four of the last 13 years at De Bilt had none",
+      "description": "Days each year when the temperature at De Bilt stayed below 0°C all day, 1901 to 2026. Before 2014, only six of 113 years had none. The most was 47, in 1942. 2026 is to 21 December.",
+      "resources": [
+        "yearly"
+      ],
+      "specType": "vega-lite",
+      "spec": {
+        "width": "container",
+        "height": 360,
+        "transform": [
+          {
+            "calculate": "isDate(datum.year) ? utcyear(datum.year) : toNumber(datum.year)",
+            "as": "yr"
+          },
+          {
+            "calculate": "toNumber(datum.days_below_freezing_all_day)",
+            "as": "n"
+          }
+        ],
+        "encoding": {
+          "x": {
+            "field": "yr",
+            "type": "ordinal",
+            "title": null,
+            "axis": {
+              "values": [
+                1910,
+                1920,
+                1930,
+                1940,
+                1950,
+                1960,
+                1970,
+                1980,
+                1990,
+                2000,
+                2010,
+                2020
+              ],
+              "labelAngle": 0
+            }
+          },
+          "y": {
+            "field": "n",
+            "type": "quantitative",
+            "title": "Days below 0°C all day",
+            "scale": {
+              "domain": [
+                -2,
+                50
+              ],
+              "nice": false
+            },
+            "axis": {
+              "values": [
+                0,
+                10,
+                20,
+                30,
+                40,
+                50
+              ]
+            }
+          }
+        },
+        "layer": [
+          {
+            "mark": {
+              "type": "bar",
+              "color": "#8fb1e8"
+            },
+            "encoding": {
+              "y2": {
+                "datum": 0
+              },
+              "tooltip": [
+                {
+                  "field": "yr",
+                  "title": "Year"
+                },
+                {
+                  "field": "n",
+                  "type": "quantitative",
+                  "title": "Days below 0°C all day"
+                }
+              ]
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.n === 0"
+              }
+            ],
+            "mark": {
+              "type": "point",
+              "filled": true,
+              "size": 45,
+              "color": "#c2410c",
+              "opacity": 1
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.yr === 2010"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "dy": -9,
+              "fontSize": 12.5,
+              "color": "#374151"
+            },
+            "encoding": {
+              "text": {
+                "value": "2010: 29"
+              }
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.yr === 1963"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "dy": -9,
+              "fontSize": 12.5,
+              "color": "#374151"
+            },
+            "encoding": {
+              "text": {
+                "value": "1963: 43"
+              }
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.yr === 1942"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "dy": -9,
+              "fontSize": 12.5,
+              "color": "#374151"
+            },
+            "encoding": {
+              "text": {
+                "value": "1942: 47"
+              }
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.yr === 2020"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "dy": -120,
+              "fontSize": 12.5,
+              "fontWeight": "bold",
+              "color": "#c2410c"
+            },
+            "encoding": {
+              "text": {
+                "value": "● = none"
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
