@@ -1,6 +1,6 @@
 De Bilt, the station that decides when the Netherlands has a heatwave, now gets about five days a year of 30°C (86°F) or more. From 1961 to 1990 it got two. This dataset gives the temperature there for every day since 1901, with yearly counts of hot days, frosts and heatwaves.
 
-Updated monthly. The latest day is 21 December 2026.
+Updated monthly, on the 2nd (see Upkeep).
 
 ## What stands out
 
@@ -25,7 +25,7 @@ Temperatures are in °C. A heatwave is KNMI's: at least five days in a row at 25
 - **The source file still carries a warning** that its daily series are "not suitable for trend analysis", because stations move and instruments change. The wording is the same for every station. KNMI has since corrected De Bilt's older temperatures for that reason.
 - **Hot days vary a lot from year to year.** 2020 had 12 and 2021 had one. Compare averages of many years.
 - **It is one place.** De Bilt is inland, near Utrecht. The coast is cooler in summer and the south-east is hotter.
-- **2026 isn't complete,** so it has no yearly average yet. KNMI can still correct recent days.
+- **The current year isn't complete,** so it has no yearly average yet. KNMI can still correct recent days.
 
 ## Source and licence
 

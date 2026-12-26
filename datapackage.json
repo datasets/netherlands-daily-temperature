@@ -1,7 +1,7 @@
 {
   "name": "netherlands-daily-temperature",
   "title": "Daily Temperature and Hot Days in the Netherlands",
-  "description": "The temperature every day since 1901 at De Bilt, the station that decides Dutch heatwaves, with yearly counts of hot days, frosts and heatwaves. Days of 30°C or more have doubled since 1961 to 1990.",
+  "description": "Days of 30°C or more have doubled since 1961 to 1990 at De Bilt, the station that decides Dutch heatwaves. The temperature there every day since 1901, with yearly counts of hot days, frosts and heatwaves.",
   "keywords": [
     "netherlands temperature",
     "de bilt temperature",
@@ -219,7 +219,7 @@
     {
       "name": "hot-days",
       "title": "De Bilt in the Netherlands now gets five days a year of 30°C or more, up from two in 1961 to 1990",
-      "description": "Days each year when the temperature at De Bilt reached 30°C (86°F), 1901 to 2026. Lines show the averages for 1961 to 1990 and 1997 to 2026. Every year since 1994 has had at least one. Figures before September 1951 are corrected by KNMI. 2026 is to 21 December.",
+      "description": "Days each year when the temperature at De Bilt reached 30°C (86°F), 1901 to 2026. Lines show the averages for 1961 to 1990 and 1997 to 2026. Every year since 1994 has had at least one. Figures before September 1951 are corrected by KNMI. The current year is incomplete.",
       "resources": [
         "yearly"
       ],
@@ -538,7 +538,7 @@
     {
       "name": "days-below-freezing",
       "title": "Days that stay below freezing are getting rare: four of the last 13 years at De Bilt had none",
-      "description": "Days each year when the temperature at De Bilt stayed below 0°C all day, 1901 to 2026. Before 2014, only six of 113 years had none, in KNMI's corrected record. The most was 47, in 1942. 2026 is to 21 December.",
+      "description": "Days each year when the temperature at De Bilt stayed below 0°C all day, 1901 to 2026. Before 2014, only six of 113 years had none, in KNMI's corrected record. The most was 47, in 1942. The current year is incomplete.",
       "resources": [
         "yearly"
       ],
